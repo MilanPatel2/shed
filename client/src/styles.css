@@ -1,0 +1,1540 @@
+/* ==========================================================================
+   Shithead — beer mat.
+
+   Pulpboard ground, two spot inks soaked into it, white card stock on top.
+   Cheap two-colour print is the whole reference: nothing here is a gradient
+   or a glow, because a beer mat has neither.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Karla:ital,wght@0,400;0,600;0,800;1,400&display=swap');
+
+:root {
+  /* Board */
+  --pulp: #cbc3ab;
+  --pulp-deep: #b3aa8f;
+  --pulp-edge: #9a9078;
+
+  /* Spot inks */
+  --ink: #2a2622;
+  --red: #c2352b;
+  --blue: #1f4b6b;
+
+  /* Card stock */
+  --stock: #fbf8f1;
+  --stock-edge: #ded7c8;
+
+  --gap: 0.75rem;
+  --radius: 5px;
+
+  --display: 'Anton', 'Haettenschweiler', 'Arial Narrow', sans-serif;
+  --body: 'Karla', ui-sans-serif, system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  /* dvh tracks the shrinking address bar on mobile; vh does not, and the
+     difference is exactly the height of the buttons at the bottom. */
+  height: 100dvh;
+  margin: 0;
+}
+
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background-color: var(--pulp);
+  /* The faintest suggestion of pulp. Anything more reads as texture-for-
+     texture's-sake, which is exactly what cheap board printing isn't. */
+  background-image: radial-gradient(var(--pulp-deep) 0.5px, transparent 0.5px);
+  background-size: 7px 7px;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  /* No blue flash, no 300ms double-tap delay, no accidental text selection
+     when someone taps quickly through a turn. */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Shell
+   -------------------------------------------------------------------------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) 0.75rem env(safe-area-inset-bottom);
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 0.6rem 0.1rem 0.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.help-btn {
+  flex: 0 0 auto;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.15rem;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  line-height: 1;
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  opacity: 0.75;
+}
+
+.topbar-buttons {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.chat-btn {
+  position: relative;
+  padding: 0.3rem 0.6rem;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  opacity: 0.75;
+}
+
+.chat-btn::after {
+  position: absolute;
+  inset: -0.65rem -0.5rem;
+  content: '';
+}
+
+.chat-badge {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.1rem;
+  min-width: 1.05rem;
+  padding: 0 0.25rem;
+  font-family: var(--body);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.05rem;
+  color: var(--stock);
+  text-align: center;
+  background: var(--red);
+  border-radius: 999px;
+}
+
+.topbar-code {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+}
+
+.topbar-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* --------------------------------------------------------------------------
+   Connection state
+   -------------------------------------------------------------------------- */
+
+.topbar-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  align-items: flex-end;
+}
+
+.leave {
+  position: relative;
+  padding: 0.3rem 0.6rem;
+  margin-right: -0.6rem;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  opacity: 0.75;
+}
+
+/* Keeps the control visually small in the corner while giving thumbs a
+   44px area to actually hit. */
+.leave::after {
+  position: absolute;
+  inset: -0.65rem -0.5rem;
+  content: '';
+}
+
+.leave-armed {
+  color: var(--red);
+  opacity: 1;
+}
+
+.wire {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wire-live {
+  color: var(--blue);
+}
+
+.wire-connecting,
+.wire-dropped {
+  color: var(--red);
+}
+
+.banner {
+  padding: 0.55rem 0.7rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--stock);
+  background: var(--red);
+  border-radius: var(--radius);
+}
+
+.banner-quiet {
+  color: var(--ink);
+  background: var(--pulp-deep);
+}
+
+/* --------------------------------------------------------------------------
+   Join screen
+   -------------------------------------------------------------------------- */
+
+.join {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  padding-bottom: 3rem;
+}
+
+.join-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--display);
+  font-size: clamp(3rem, 17vw, 4.6rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+/* Second spot ink, slightly off-register — the way two-plate printing
+   never quite lines up on absorbent board. */
+.wordmark span {
+  margin-left: 0.02em;
+  color: var(--red);
+}
+
+.tagline {
+  max-width: 22ch;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  opacity: 0.72;
+}
+
+.field {
+  display: block;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.field-input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  font-family: var(--body);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--stock);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.field-code {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.btn {
+  min-height: 3rem;
+  padding: 0.8rem 1rem;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stock);
+  background: var(--ink);
+  border: none;
+  border-radius: var(--radius);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.32;
+}
+
+.btn-red {
+  background: var(--red);
+}
+
+.btn-ghost {
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+}
+
+.btn-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-row > .btn {
+  flex: 1;
+}
+
+.back {
+  padding: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: none;
+  border: none;
+  opacity: 0.6;
+}
+
+.text-link {
+  padding: 0.5rem;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--blue);
+  text-align: center;
+  background: none;
+  border: none;
+}
+
+.rule {
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.25;
+}
+
+/* --------------------------------------------------------------------------
+   Lobby
+   -------------------------------------------------------------------------- */
+
+.lobby {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1rem;
+  overflow-y: auto;
+}
+
+.bigcode {
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 22vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: var(--red);
+}
+
+.bigcode-hint {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  text-align: center;
+  opacity: 0.65;
+}
+
+.seats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--stock);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.seat-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.seat-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.seat-host {
+  color: var(--blue);
+}
+
+.seat-away {
+  color: var(--red);
+}
+
+/* The host's one job in here is to press Deal, so it never scrolls away. */
+.lobby-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 0 0.9rem;
+  margin-top: auto;
+  background: var(--pulp);
+  border-top: 2px solid var(--ink);
+}
+
+.lobby-actions > .btn {
+  width: 100%;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rules-head {
+  margin-bottom: 0.3rem;
+  font-family: var(--display);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rules-note {
+  margin-bottom: 0.4rem;
+  font-size: 0.78rem;
+  opacity: 0.62;
+}
+
+.toggle {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.1rem;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--pulp-edge);
+}
+
+.toggle:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.toggle-box {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--stock);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+
+.toggle-on .toggle-box {
+  background: var(--red);
+  box-shadow: inset 0 0 0 3px var(--stock);
+}
+
+.toggle-text {
+  flex: 1;
+}
+
+.toggle-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.toggle-desc {
+  font-size: 0.76rem;
+  line-height: 1.3;
+  opacity: 0.62;
+}
+
+/* --------------------------------------------------------------------------
+   Table
+   -------------------------------------------------------------------------- */
+
+.table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Everything fits without scrolling in normal play; if a truly monstrous
+   hand still overruns, this scrolls rather than pushing buttons off. */
+.mine {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.mine::-webkit-scrollbar {
+  display: none;
+}
+
+/* Only added when JS confirms there's actually more to scroll to. The fade
+   hangs off the action bar's own sticky position rather than a guessed
+   height, so it's always exactly where the buttons are, whatever that is. */
+.mine-scrollable .actions::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: -1.4rem;
+  height: 1.4rem;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--pulp));
+}
+
+/* --------------------------------------------------------------------------
+   The board — you at the bottom, everyone else around the arc
+   -------------------------------------------------------------------------- */
+
+.board {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 10rem;
+  margin-top: 0.5rem;
+}
+
+/* When someone is holding half the deck, their hand is what matters most.
+   The board itself shrinks to give the hand more room — but opponents'
+   face-up cards and counts stay visible; that's real information, not
+   decoration, and it shouldn't vanish just because your own hand grew. */
+.board-squeezed {
+  flex: 0 0 auto;
+  min-height: 0 !important;
+  height: 7.5rem;
+}
+
+.board-squeezed .stack,
+.board-squeezed .pile > .card {
+  width: 2.6rem;
+  height: 3.6rem;
+}
+
+.board-squeezed .card-pile .card-rank {
+  font-size: 1.3rem;
+}
+
+.board-squeezed .card-pile .card-suit {
+  font-size: 0.8rem;
+}
+
+.board-squeezed .stack-count {
+  font-size: 1.1rem;
+}
+
+/* A ring badge sits in the corner of the board rather than in the layout
+   flow, so it can never push on or collide with anything else — there's
+   always empty space in a board corner to hold it. */
+.ring {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--pulp-deep);
+  stroke-width: 3;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s linear, stroke 0.2s;
+}
+
+.ring-low .ring-progress {
+  stroke: var(--red);
+}
+
+.ring-text {
+  position: relative;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.ring-low .ring-text {
+  color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-progress {
+    transition: none;
+  }
+}
+
+/* Deck and pile sit in the middle of the table, with the seats arced above. */
+.board-centre {
+  position: absolute;
+  top: 74%;
+  left: 50%;
+  display: flex;
+  gap: 1.4rem;
+  transform: translate(-50%, -50%);
+}
+
+.board-squeezed .board-centre {
+  top: 68%;
+}
+
+.player {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  transform: translate(-50%, -50%);
+}
+
+/* Seats narrow as the table fills, so four of them still fit across a phone
+   without touching. */
+.board-1 .player,
+.board-2 .player {
+  width: 6rem;
+}
+
+.board-3 .player {
+  width: 5.4rem;
+}
+
+.board-4 .player {
+  width: 4.1rem;
+}
+
+@media (max-width: 360px) {
+  .board-4 .player {
+    width: 3.4rem;
+  }
+
+  .board-4 .card-small {
+    width: 1.15rem;
+    height: 1.6rem;
+  }
+
+  .board-4 .card-small .card-rank {
+    font-size: 0.62rem;
+  }
+
+  .board-4 .card-small .card-suit {
+    font-size: 0.4rem;
+  }
+
+  .board-4 .player-cards {
+    min-height: 1.6rem;
+  }
+
+  .board-4 .player-cards-tight > .card + .card {
+    margin-left: -6px;
+  }
+}
+
+.player-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whose go it is has to read at a glance across a pub table. */
+.player-turn .player-name {
+  padding: 0.05rem 0.4rem;
+  color: var(--stock);
+  background: var(--red);
+  border-radius: 999px;
+}
+
+.player-out {
+  opacity: 0.45;
+}
+
+.player-out .player-name {
+  text-decoration: line-through;
+}
+
+.player-cards {
+  display: flex;
+  gap: 2px;
+  min-height: 2.1rem;
+}
+
+/* A full table overlaps the face-up cards. The rank sits top-centre on each
+   card, so the visible sliver still reads. */
+.player-cards-tight > .card + .card {
+  margin-left: -8px;
+}
+
+.player-none,
+.player-meta {
+  font-size: 0.58rem;
+  letter-spacing: 0.02em;
+  opacity: 0.6;
+}
+
+.player-none {
+  align-self: center;
+}
+
+.felt-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.felt-label {
+  margin: 0;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+
+.stack {
+  position: relative;
+  width: 3.6rem;
+  height: 5rem;
+}
+
+/* Two classes, so this survives `.card { position: relative }` further down
+   the sheet — same specificity would lose on source order alone. */
+.stack > .card {
+  position: absolute;
+  inset: 0;
+}
+
+.stack-count {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--stock);
+  text-shadow: 0 1px 0 rgb(42 38 34 / 45%);
+}
+
+/* An outline where a card would be, for a pile that's clear or a dead deck. */
+.card-blank {
+  background: none;
+  border-style: dashed;
+  border-color: var(--pulp-edge);
+  box-shadow: none;
+}
+
+.card-blank-text {
+  font-family: var(--display);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pulp-edge);
+}
+
+.pile {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* How deep the pile is — matters most when you're deciding whether to duck it. */
+.pile-depth {
+  position: absolute;
+  right: -0.55rem;
+  bottom: -0.35rem;
+  min-width: 1.35rem;
+  padding: 0.1rem 0.25rem;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--stock);
+  text-align: center;
+  background: var(--blue);
+  border-radius: 999px;
+}
+
+
+.zone-empty {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pulp-edge);
+}
+
+.callout {
+  flex: 0 0 auto;
+  padding-bottom: 0.35rem;
+  margin: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.callout-you {
+  color: var(--red);
+}
+
+.callout-wait {
+  opacity: 0.55;
+}
+
+.callout-note {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--body);
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.7;
+}
+
+.zone-label {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-height: 4.2rem;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  padding: 0.6rem 0 0.5rem;
+  background: var(--pulp);
+}
+
+.actions > .btn {
+  flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Cards
+   -------------------------------------------------------------------------- */
+
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 4.2rem;
+  padding: 0;
+  background: var(--stock);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 2px 2px 0 rgb(42 38 34 / 22%);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.card-rank {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.card-suit {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.card-red {
+  color: var(--red);
+}
+
+.card-black {
+  color: var(--ink);
+}
+
+/* Dead cards. The server said you can't play these, so they stop looking
+   like cards at all — no guessing, no failed taps. */
+.card-dead {
+  cursor: not-allowed;
+  opacity: 0.3;
+  filter: grayscale(1);
+  box-shadow: none;
+}
+
+.card-live {
+  cursor: pointer;
+}
+
+.card-picked {
+  transform: translateY(-0.55rem);
+  border-color: var(--blue);
+  box-shadow: 2px 2px 0 var(--blue);
+}
+
+.card-back {
+  color: var(--stock);
+  background: var(--blue);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(251 248 241 / 22%) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+/* Every card in the hand stays on screen: they share the row width rather
+   than overflowing into a scroll area you might not notice.
+   Grid, not flex-wrap: with flex, capping each card at max-width could let
+   MORE cards pack into a row than --cols intended once the container was
+   wide enough for the percentage width to exceed that cap — the row count
+   silently stopped matching the layout math. Grid's column count is fixed
+   structurally, so a card can still be capped smaller than its cell without
+   ever changing how many share a row. */
+/* Two strategies, chosen in JS based on the container's real measured
+   width — not just the card count:
+   "fixed"  — cards stay at their natural 3rem width, tightly packed with
+              no leftover space. Used whenever that many will fit.
+   "fluid"  — cards shrink together to fill the row exactly. Only kicks in
+              once a hand is so large that natural-sized cards would need
+              more rows than we want, so shrinking never leaves a card
+              smaller than a fixed card would have needed to be. */
+.spread-hand {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.spread-hand[data-fit='fixed'] {
+  justify-content: start;
+  grid-template-columns: repeat(var(--cols), max-content);
+}
+
+.spread-hand[data-fit='fixed'] > .card {
+  width: 3rem;
+  height: auto;
+  aspect-ratio: 5 / 7;
+}
+
+.spread-hand[data-fit='fluid'] {
+  grid-template-columns: repeat(var(--cols), 1fr);
+}
+
+.spread-hand[data-fit='fluid'] > .card {
+  width: 100%;
+  max-width: 3rem;
+  height: auto;
+  aspect-ratio: 5 / 7;
+}
+
+.spread-hand > .card .card-rank {
+  font-size: clamp(0.85rem, 4.2vw, 1.5rem);
+}
+
+.spread-hand > .card .card-suit {
+  font-size: clamp(0.55rem, 2.6vw, 0.95rem);
+}
+
+.card-small {
+  width: 1.5rem;
+  height: 2.1rem;
+  border-width: 1px;
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.card-small .card-rank {
+  font-size: 0.8rem;
+}
+
+.card-small .card-suit {
+  font-size: 0.5rem;
+}
+
+.card-pile {
+  width: 3.6rem;
+  height: 5rem;
+}
+
+.card-pile .card-rank {
+  font-size: 2rem;
+}
+
+.card-pile .card-suit {
+  font-size: 1.15rem;
+}
+
+/* The one orchestrated moment: a burn sweeps the pile off the mat. */
+@keyframes sweep {
+  to {
+    transform: translate(120%, -55%) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+.card-burning {
+  pointer-events: none;
+  animation: sweep 0.5s ease-in forwards;
+}
+
+/* A freshly played card tosses onto the pile and settles, rather than just
+   appearing — a small overshoot on the way in reads as a "flick" rather
+   than a slide. */
+@keyframes card-land {
+  0% {
+    transform: translateY(16px) scale(0.78) rotate(-9deg);
+    opacity: 0.4;
+  }
+
+  65% {
+    transform: translateY(-3px) scale(1.05) rotate(2deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.card-landing {
+  animation: card-land 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-live:active {
+  transform: translateY(-0.3rem) scale(0.97);
+}
+
+/* Tapped to play, but the server hasn't confirmed yet — fires immediately so
+   a slow connection never makes a tap look like it did nothing. */
+@keyframes card-exit {
+  to {
+    transform: translateY(-1.1rem) scale(0.8) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+.card-exit {
+  pointer-events: none;
+  animation: card-exit 0.22s ease-in forwards;
+}
+
+/* The pile collapsing into your hand, the instant Pick Up is tapped. */
+@keyframes pile-collect {
+  to {
+    transform: translateY(0.8rem) scale(0.55);
+    opacity: 0;
+  }
+}
+
+.pile-collecting .card-pile {
+  animation: pile-collect 0.24s ease-in forwards;
+}
+
+/* A gentle pulse while a face-down card is mid-flight to the server — it
+   reads as "something is happening" rather than a dead tap. */
+@keyframes card-anticipate {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(0.9) rotate(-3deg);
+  }
+}
+
+.card-anticipate {
+  animation: card-anticipate 0.55s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   The blind-card reveal — flips in place over the pile before it lands
+   -------------------------------------------------------------------------- */
+
+.reveal {
+  position: absolute;
+  top: 74%;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.reveal-flip {
+  position: relative;
+  width: 3.6rem;
+  height: 5rem;
+  transform-style: preserve-3d;
+  animation: reveal-turn 0.5s ease-in-out forwards;
+}
+
+@keyframes reveal-turn {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+.reveal-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+}
+
+.reveal-back {
+  background: var(--blue);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(251 248 241 / 22%) 0 3px,
+    transparent 3px 6px
+  );
+  border: 2px solid var(--ink);
+}
+
+.reveal-front {
+  transform: rotateY(180deg);
+}
+
+.reveal-label {
+  padding: 0.15rem 0.55rem;
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--stock);
+  white-space: nowrap;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.reveal-flip-miss .reveal-front .card {
+  border-color: var(--red);
+}
+
+/* Distinguishes "the pile got burned" from "someone picked it up" — both
+   otherwise just leave the pile quietly empty. */
+.action-toast {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  z-index: 6;
+  padding: 0.2rem 0.65rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--stock);
+  white-space: nowrap;
+  background: var(--ink);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+/* Turn changes get a small pop so a new "your go" doesn't just silently swap in. */
+@keyframes callout-pop {
+  from {
+    transform: scale(0.92);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+.callout-pop {
+  animation: callout-pop 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card-burning,
+  .card-landing,
+  .card-exit,
+  .pile-collecting .card-pile,
+  .card-anticipate,
+  .reveal-flip,
+  .callout-pop,
+  .result {
+    transition: none;
+    animation: none;
+  }
+
+  .card-live:active {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Result
+   -------------------------------------------------------------------------- */
+
+.result {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: result-in 0.4s ease-out;
+}
+
+@keyframes result-in {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.result-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.result-final-label {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.result-verdict {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 13vw, 3.4rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.result-order {
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  list-style: none;
+  opacity: 0.75;
+}
+
+.result-order li {
+  padding: 0.15rem 0;
+}
+
+/* --------------------------------------------------------------------------
+   Short screens (iPhone SE and friends)
+   -------------------------------------------------------------------------- */
+
+/* With a monster hand the other zones tighten as well. */
+.table:has(.board-squeezed) .zone-label {
+  margin: 0.25rem 0 0.15rem;
+}
+
+.table:has(.board-squeezed) .spread:not(.spread-hand) .card {
+  width: 2.1rem;
+  height: 2.95rem;
+}
+
+.table:has(.board-squeezed) .spread:not(.spread-hand) .card .card-rank {
+  font-size: 1.05rem;
+}
+
+.table:has(.board-squeezed) .spread:not(.spread-hand) .card .card-suit {
+  font-size: 0.65rem;
+}
+
+@media (max-height: 700px) {
+  .topbar {
+    padding: 0.35rem 0.1rem 0.3rem;
+  }
+
+  .board {
+    min-height: 13.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .zone-label {
+    margin: 0.3rem 0 0.15rem;
+  }
+
+  .callout {
+    font-size: 1rem;
+  }
+
+}
+
+/* --------------------------------------------------------------------------
+   Sheets — the rules modal and chat panel share this shell
+   -------------------------------------------------------------------------- */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(42 38 34 / 55%);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(32rem, 85vh);
+  padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
+  background: var(--pulp);
+  border-top: 3px solid var(--ink);
+  border-radius: 14px 14px 0 0;
+}
+
+.sheet-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sheet-close {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1.3rem;
+  line-height: 1;
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+.sheet-body {
+  overflow-y: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Rules content
+   -------------------------------------------------------------------------- */
+
+.rules-p {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.rules-h3 {
+  margin: 0.8rem 0 0.4rem;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.rules-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rules-list li {
+  padding: 0.4rem 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--pulp-edge);
+}
+
+.rules-list-name {
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Chat
+   -------------------------------------------------------------------------- */
+
+.sheet-chat {
+  height: min(28rem, 75vh);
+}
+
+.chat-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.2rem 0;
+  overflow-y: auto;
+}
+
+.chat-empty {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.chat-msg {
+  padding: 0.4rem 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.chat-msg-name {
+  margin-right: 0.4rem;
+  font-weight: 700;
+}
+
+.chat-msg-you .chat-msg-name {
+  color: var(--blue);
+}
+
+.chat-msg-text {
+  word-break: break-word;
+}
+
+.chat-input-row {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  margin-top: 0.4rem;
+  border-top: 2px solid var(--ink);
+}
+
+.chat-input {
+  flex: 1;
+}
+
+.chat-send {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: auto;
+  padding: 0 1rem;
+}

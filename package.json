@@ -1,0 +1,21 @@
+{
+  "name": "shed",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-strip-types shed.test.ts && node --experimental-strip-types room-core.test.ts",
+    "typecheck": "tsc",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260731.1",
+    "@types/node": "^26.1.2",
+    "typescript": "^7.0.2"
+  },
+  "type": "module"
+}

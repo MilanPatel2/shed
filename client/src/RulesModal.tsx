@@ -27,7 +27,7 @@ export function RulesModal({ rules, intro, onClose }: RulesModalProps) {
 
           <p className="rules-p">
             Get rid of every card and you're safe. Whoever's still holding cards when
-            everyone else is out is left holding the cards.
+            everyone else is out is the Shithead.
           </p>
 
           {rules && (

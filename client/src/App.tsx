@@ -101,8 +101,8 @@ function Join({ name, setName, enter, enterSolo }: JoinProps) {
       <div className="join">
         <div className="join-head">
           <h1 className="wordmark">
-            SH
-            <span>ED</span>
+            SHIT
+            <span>HEAD</span>
           </h1>
           <button
             type="button"
@@ -118,7 +118,7 @@ function Join({ name, setName, enter, enterSolo }: JoinProps) {
           <RulesModal
             rules={null}
             intro={
-              `Shed is a card game for two or more — get rid of every card and you're ` +
+              `Shithead is a card game for two or more — get rid of every card and you're ` +
               `safe, whoever's left holding cards is out of luck. Everyone plays on their ` +
               `own phone: type your name below${name.trim() ? ` — you're playing as ${name.trim()}` : ''}, ` +
               `then either start a table and read the code out, or type in a code someone's ` +

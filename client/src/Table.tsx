@@ -198,7 +198,7 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
   });
 
   // Everything the interface allows is read straight off the server's list of
-  // legal moves. There is not one rule of Shed in this file.
+  // legal moves. There is not one rule of the game in this file.
   const plays = useMemo(
     () => view.legalMoves.filter((m) => m.type === 'play') as { cardIds: string[] }[],
     [view.legalMoves],
@@ -585,7 +585,7 @@ function Result({ view, seats, host, send }: TableProps) {
       )}
 
       <h1 className="result-verdict">
-        {youLost ? "You're left holding the cards" : `${nameOf(seats, loser ?? '')} is left holding the cards`}
+        {youLost ? "You're the Shithead" : `${nameOf(seats, loser ?? '')} is the Shithead`}
       </h1>
       <ol className="result-order">
         {view.finishedOrder.map((id, i) => (

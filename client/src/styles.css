@@ -546,12 +546,20 @@ button {
 .mine {
   position: relative;
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+}
+
+/* Without this, a flex column squashes its children to fit instead of
+   overflowing: the hand's grid got shorter than its rows, so a new row
+   slid in under the Play / Pick up bar and no amount of scrolling could
+   reach it (the box never got taller than the space, so nothing scrolled). */
+.mine > * {
+  flex-shrink: 0;
 }
 
 .mine::-webkit-scrollbar {
@@ -578,7 +586,9 @@ button {
 
 .board {
   position: relative;
-  flex: 1 1 auto;
+  /* Zero basis: the board only takes whatever room your cards don't need,
+     so a growing hand shrinks the felt first, before anything has to scroll. */
+  flex: 1 1 0;
   min-height: 10rem;
   margin-top: 0.5rem;
 }
@@ -590,13 +600,20 @@ button {
 .board-squeezed {
   flex: 0 0 auto;
   min-height: 0 !important;
-  height: 7.5rem;
+  height: 9.5rem;
 }
 
 .board-squeezed .stack,
 .board-squeezed .pile > .card {
   width: 2.6rem;
   height: 3.6rem;
+}
+
+/* The deck's cards are sized by .card-pile, which would otherwise keep
+   them full size inside the shrunk stack and spill over the Deck label. */
+.board-squeezed .stack > .card {
+  width: auto;
+  height: auto;
 }
 
 .board-squeezed .card-pile .card-rank {
@@ -676,7 +693,7 @@ button {
 }
 
 .board-squeezed .board-centre {
-  top: 68%;
+  top: 70%;
 }
 
 .player {
@@ -910,6 +927,12 @@ button {
   min-height: 4.2rem;
 }
 
+/* Face-down cards sit small until they're the ones in play, so this row
+   doesn't need to hold a full card's height open the rest of the game. */
+.spread-down {
+  min-height: 2.1rem;
+}
+
 .actions {
   position: sticky;
   bottom: 0;
@@ -1027,7 +1050,9 @@ button {
 }
 
 .spread-hand[data-fit='fluid'] {
-  grid-template-columns: repeat(var(--cols), 1fr);
+  /* minmax(0, …): a plain 1fr won't go below a card's content width, so
+     a very big hand pushed its last columns off the right edge. */
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 }
 
 .spread-hand[data-fit='fluid'] > .card {

@@ -29,6 +29,8 @@ function playerPosition(index: number, total: number) {
 const HAND_CARD_PX = 48;
 const HAND_GAP_PX = 4;
 const MAX_HAND_ROWS = 3;
+/** Below this a card's rank gets hard to read, so past it we scroll instead. */
+const MIN_FIT_CARD_PX = 30;
 
 /**
  * How many cards per row, and whether they need to shrink to get there.
@@ -141,6 +143,7 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
   // thing from a glance.
   const [actionToast, setActionToast] = useState<string | null>(null);
 
+  const rivals = view.opponents;
   const mineRef = useRef<HTMLDivElement>(null);
   const [handOverflows, setHandOverflows] = useState(false);
   const [handWidth, setHandWidth] = useState(0);
@@ -166,10 +169,33 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
     };
   }, [view.you.hand.length, view.you.faceUp.length, view.you.faceDownCount, view.phase]);
 
-  const hand = useMemo(
+  const natural = useMemo(
     () => handLayout(view.you.hand.length, handWidth),
     [view.you.hand.length, handWidth],
   );
+
+  // If the hand still runs past the bottom of the screen (a new row landing
+  // under the buttons), add columns — shrinking every card a little — until
+  // it fits, or until cards would get too small to read, at which point the
+  // area scrolls instead. Measured before paint, so no flicker. Starts over
+  // whenever anything that changes the available space does.
+  const fitKey = `${view.you.hand.length}|${handWidth}|${view.you.faceUp.length}|${view.you.faceDownCount}|${view.phase}|${rivals.length}`;
+  const [fit, setFit] = useState({ key: fitKey, extra: 0 });
+  const extraCols = fit.key === fitKey ? fit.extra : 0;
+  const hand = useMemo(() => {
+    if (extraCols === 0) return natural;
+    return { cols: Math.min(view.you.hand.length, natural.cols + extraCols), shrink: true };
+  }, [natural, extraCols, view.you.hand.length]);
+
+  useLayoutEffect(() => {
+    const el = mineRef.current;
+    if (!el || view.you.hand.length === 0) return;
+    if (el.scrollHeight <= el.clientHeight + 2) return;
+    const nextCols = hand.cols + 1;
+    if (nextCols > view.you.hand.length) return;
+    if ((handWidth - HAND_GAP_PX * (nextCols - 1)) / nextCols < MIN_FIT_CARD_PX) return;
+    setFit({ key: fitKey, extra: extraCols + 1 });
+  });
 
   // Everything the interface allows is read straight off the server's list of
   // legal moves. There is not one rule of Shed in this file.
@@ -300,7 +326,6 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
     tapCard(id);
   };
 
-  const rivals = view.opponents;
   const yourTurn = view.isYourTurn;
 
   // Without this, the final card lands and the results screen replaces it
@@ -324,7 +349,9 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
     <div className="table">
       <div
         className={`board board-${rivals.length} ${
-          view.you.hand.length > 9 ? 'board-squeezed' : ''
+          // Shrink the felt as soon as the hand wraps onto a second row, so
+          // the new row has room rather than landing under the buttons.
+          view.you.hand.length > natural.cols ? 'board-squeezed' : ''
         }`}
       >
         {rivals.map((rival, i) => (
@@ -428,7 +455,7 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
           Face down · {view.you.faceDownCount}
           {blindIds.size > 0 ? ' · turn one over' : ''}
         </p>
-        <div className="spread">
+        <div className="spread spread-down">
           {view.you.faceDownCount === 0 && <span className="zone-empty">None left</span>}
           {Array.from({ length: view.you.faceDownCount }, (_, i) => {
             const id = [...blindIds][i];

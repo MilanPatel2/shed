@@ -328,6 +328,15 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
 
   const yourTurn = view.isYourTurn;
 
+  // A short buzz when it becomes your go, for the phone lying face up on
+  // the table while you're mid-conversation. (Android only — iOS Safari
+  // doesn't do vibration, and the pulsing "Your go" covers it there.)
+  const wasYourTurn = useRef(yourTurn);
+  useEffect(() => {
+    if (yourTurn && !wasYourTurn.current) navigator.vibrate?.([40, 60, 40]);
+    wasYourTurn.current = yourTurn;
+  }, [yourTurn]);
+
   // Without this, the final card lands and the results screen replaces it
   // in the same instant — the very play that ends the game is never
   // actually seen. Give the landing/burn/reveal animation a beat first.
@@ -346,7 +355,7 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
   }
 
   return (
-    <div className="table">
+    <div className={`table ${yourTurn ? 'table-yourturn' : ''}`}>
       <div
         className={`board board-${rivals.length} ${
           // Shrink the felt as soon as the hand wraps onto a second row, so
@@ -564,7 +573,8 @@ function Result({ view, seats, host, send }: TableProps) {
   const youLost = loser === view.you.id;
 
   return (
-    <div className="result">
+    <div className={`result ${youLost ? 'result-lost' : ''}`}>
+      {!youLost && <Confetti />}
       <p className="topbar-label">That's the round</p>
 
       {view.pileTop && (
@@ -585,12 +595,32 @@ function Result({ view, seats, host, send }: TableProps) {
         ))}
       </ol>
       {host ? (
-        <button type="button" className="btn" onClick={() => send({ t: 'restart' })}>
+        <button type="button" className="btn btn-red" onClick={() => send({ t: 'restart' })}>
           Deal again
         </button>
       ) : (
         <p className="bigcode-hint">Waiting for the host to deal again.</p>
       )}
+    </div>
+  );
+}
+
+/** Cards raining down for everyone who got out. Pure CSS once rendered. */
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 36 }, (_, i) => ({
+        left: `${(i * 37) % 100}%`,
+        delay: `${(i % 12) * 0.12}s`,
+        duration: `${2.2 + ((i * 7) % 10) / 10}s`,
+      })),
+    [],
+  );
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />
+      ))}
     </div>
   );
 }

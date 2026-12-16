@@ -4,6 +4,7 @@ import { RulesModal } from './RulesModal.tsx';
 import { ChatPanel } from './ChatPanel.tsx';
 import { Table } from './Table.tsx';
 import { Solo } from './Solo.tsx';
+import { Card } from './Card.tsx';
 import { forgetRoom, useRoom } from './useRoom.ts';
 import { isValidCode } from '../../protocol.ts';
 
@@ -129,6 +130,11 @@ function Join({ name, setName, enter, enterSolo }: JoinProps) {
 
         {step === 'choose' && (
           <>
+            <div className="hero-fan" aria-hidden="true">
+              <Card card={{ id: 'hero-1', rank: 14, suit: 'S' }} />
+              <Card card={{ id: 'hero-2', rank: 10, suit: 'H' }} />
+              <Card card={{ id: 'hero-3', rank: 2, suit: 'D' }} />
+            </div>
             <p className="tagline">
               For when the pub has no cards. Everyone plays on their own phone.
             </p>

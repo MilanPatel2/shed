@@ -1,35 +1,47 @@
 /* ==========================================================================
-   Shithead — beer mat.
+   Shed — pub night.
 
-   Pulpboard ground, two spot inks soaked into it, white card stock on top.
-   Cheap two-colour print is the whole reference: nothing here is a gradient
-   or a glow, because a beer mat has neither.
+   A dark room, a green baize table, bright card stock and a little brass.
+   Dark because it gets played in dim pubs, where a pale screen glares and
+   washes out; high contrast because people are glancing at it between
+   sips, from arm's length, with a pint in the other hand.
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Karla:ital,wght@0,400;0,600;0,800;1,400&display=swap');
 
 :root {
-  /* Board */
-  --pulp: #cbc3ab;
-  --pulp-deep: #b3aa8f;
-  --pulp-edge: #9a9078;
+  /* The room */
+  --pulp: #15110d;
+  --pulp-deep: #241c16;
+  --pulp-edge: #4a3d31;
 
-  /* Spot inks */
-  --ink: #2a2622;
-  --red: #c2352b;
-  --blue: #1f4b6b;
+  /* Text and lines on the room */
+  --ink: #f3ead8;
 
-  /* Card stock */
-  --stock: #fbf8f1;
+  /* Accents: brass for "you", red for action */
+  --red: #e4473a;
+  --red-deep: #8c241b;
+  --blue: #f5b83d;
+  --gold: #f5b83d;
+
+  /* The table */
+  --felt: #12784a;
+  --felt-deep: #073a24;
+  --wood: #6b4324;
+  --wood-deep: #2f1d0f;
+
+  /* Card stock, and the ink printed on it */
+  --stock: #fbf6ea;
   --stock-edge: #ded7c8;
+  --card-ink: #1d1915;
 
   --gap: 0.75rem;
-  --radius: 5px;
+  --radius: 7px;
 
   --display: 'Anton', 'Haettenschweiler', 'Arial Narrow', sans-serif;
   --body: 'Karla', ui-sans-serif, system-ui, sans-serif;
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * {
@@ -50,10 +62,14 @@ body {
   font-family: var(--body);
   color: var(--ink);
   background-color: var(--pulp);
-  /* The faintest suggestion of pulp. Anything more reads as texture-for-
-     texture's-sake, which is exactly what cheap board printing isn't. */
-  background-image: radial-gradient(var(--pulp-deep) 0.5px, transparent 0.5px);
-  background-size: 7px 7px;
+  /* One warm lamp overhead, falling off into the room. */
+  background-image: radial-gradient(
+    ellipse 120% 70% at 50% 0%,
+    #3a2a1c 0%,
+    #1d1611 55%,
+    var(--pulp) 100%
+  );
+  background-attachment: fixed;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
   /* No blue flash, no 300ms double-tap delay, no accidental text selection
@@ -1562,4 +1578,626 @@ button {
   width: auto;
   min-height: auto;
   padding: 0 1rem;
+}
+
+
+/* ==========================================================================
+   Pub night — overrides on top of the layout above
+   ========================================================================== */
+
+/* ---- Shell ---------------------------------------------------------------- */
+
+.topbar {
+  border-bottom: 1px solid var(--pulp-edge);
+}
+
+.topbar-code {
+  color: var(--gold);
+}
+
+.help-btn,
+.sheet-close {
+  border-color: var(--pulp-edge);
+  background: var(--pulp-deep);
+}
+
+.wire-live {
+  color: #6fd39b;
+}
+
+.banner {
+  border-radius: 12px;
+}
+
+/* ---- Buttons: chunky, with a press you can feel ------------------------- */
+
+.btn {
+  position: relative;
+  min-height: 3.1rem;
+  font-size: 1.15rem;
+  color: var(--card-ink);
+  background: var(--stock);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #8f8676;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8f8676;
+}
+
+.btn-red {
+  color: #fff;
+  background: linear-gradient(to bottom, #f05a4b, #cf3a2d);
+  box-shadow: 0 4px 0 var(--red-deep), 0 8px 18px rgb(228 71 58 / 28%);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 25%);
+}
+
+.btn-red:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--red-deep);
+}
+
+.btn-ghost {
+  color: var(--ink);
+  background: rgb(255 255 255 / 4%);
+  border: 2px solid var(--pulp-edge);
+  box-shadow: 0 4px 0 #0b0907;
+}
+
+.btn-ghost:active:not(:disabled) {
+  box-shadow: 0 1px 0 #0b0907;
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.text-link {
+  color: var(--gold);
+}
+
+.rule {
+  background: var(--pulp-edge);
+  opacity: 1;
+}
+
+/* ---- Join screen ---------------------------------------------------------- */
+
+.join {
+  gap: 0.9rem;
+  padding-bottom: 1rem;
+}
+
+.wordmark {
+  font-size: clamp(3.8rem, 22vw, 5.6rem);
+  color: var(--stock);
+  text-shadow: 0 4px 0 #000;
+}
+
+/* A neon sign behind the bar. */
+.wordmark span {
+  color: #ff5a4a;
+  text-shadow:
+    0 0 14px rgb(255 90 74 / 55%),
+    0 4px 0 #000;
+  animation: neon 6s steps(1) infinite;
+}
+
+@keyframes neon {
+  0%, 91%, 94%, 100% { opacity: 1; }
+  92%, 95% { opacity: 0.55; }
+}
+
+.join-head {
+  position: relative;
+  justify-content: center;
+}
+
+.join-head .help-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.tagline {
+  max-width: 24ch;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* Three cards fanned out on the home screen — says "card game" before a
+   word is read. */
+.hero-fan {
+  position: relative;
+  height: 6.8rem;
+  margin: 0;
+}
+
+.hero-fan > .card {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 4.6rem;
+  height: 6.4rem;
+  margin-left: -2.3rem;
+  transform-origin: 50% 120%;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 55%);
+}
+
+.hero-fan > .card .card-rank {
+  font-size: 2.4rem;
+}
+
+.hero-fan > .card .card-suit {
+  font-size: 1.4rem;
+}
+
+.hero-fan > .card {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-fan > .card:nth-child(1) { transform: translateX(-2.9rem) rotate(-15deg); }
+.hero-fan > .card:nth-child(2) { z-index: 1; transform: translateY(-0.5rem); }
+.hero-fan > .card:nth-child(3) { transform: translateX(2.9rem) rotate(15deg); }
+
+.hero-fan:active > .card:nth-child(1) { transform: translateX(-3.4rem) rotate(-20deg); }
+.hero-fan:active > .card:nth-child(2) { transform: translateY(-0.9rem); }
+.hero-fan:active > .card:nth-child(3) { transform: translateX(3.4rem) rotate(20deg); }
+
+.field-input {
+  color: var(--ink);
+  background: var(--pulp-deep);
+  border: 2px solid var(--pulp-edge);
+  border-radius: 12px;
+}
+
+.field-input:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+
+.field-code {
+  color: var(--gold);
+}
+
+/* ---- Lobby ---------------------------------------------------------------- */
+
+/* The code is the one thing everyone needs to read off the host's phone, so
+   it's lit up like the pub's name over the door. */
+.bigcode {
+  padding: 0.9rem 0 0.7rem;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgb(245 184 61 / 45%), 0 4px 0 #000;
+  border: 2px dashed rgb(245 184 61 / 45%);
+  border-radius: 18px;
+}
+
+.seat {
+  color: var(--ink);
+  background: var(--pulp-deep);
+  border: 1px solid var(--pulp-edge);
+  border-radius: 12px;
+  animation: seat-in 0.3s ease-out;
+}
+
+@keyframes seat-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.seat-host {
+  padding: 0.15rem 0.45rem;
+  color: var(--card-ink);
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.seat-away {
+  color: #ff7b6e;
+}
+
+.lobby-actions {
+  border-top: 1px solid var(--pulp-edge);
+}
+
+.toggle {
+  border-bottom-color: var(--pulp-edge);
+}
+
+.toggle-box {
+  width: 2.4rem;
+  height: 1.4rem;
+  background: var(--pulp-deep);
+  border: 2px solid var(--pulp-edge);
+  border-radius: 999px;
+  position: relative;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+/* A switch, not a checkbox — easier to read as on/off at a glance. */
+.toggle-box::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  content: '';
+  background: var(--ink);
+  border-radius: 999px;
+  opacity: 0.6;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.toggle-on .toggle-box {
+  background: var(--felt);
+  border-color: #2fa86c;
+  box-shadow: none;
+}
+
+.toggle-on .toggle-box::after {
+  opacity: 1;
+  transform: translateX(1rem);
+}
+
+/* ---- The table: green baize in a wooden rim ------------------------------- */
+
+.board {
+  margin-top: 0.5rem;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 55%, rgb(255 255 255 / 9%), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, var(--felt) 0%, #0b5636 60%, var(--felt-deep) 100%);
+  border: 6px solid var(--wood);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 8%),
+    inset 0 12px 28px rgb(0 0 0 / 45%),
+    0 0 0 2px var(--wood-deep),
+    0 12px 28px rgb(0 0 0 / 55%);
+}
+
+.felt-label {
+  color: var(--stock);
+  opacity: 0.6;
+}
+
+.player-name {
+  color: var(--stock);
+  font-weight: 800;
+}
+
+.player-meta,
+.player-none {
+  color: var(--stock);
+  opacity: 0.7;
+}
+
+/* Whose go it is has to read at a glance across a pub table. */
+.player-turn .player-name {
+  color: var(--card-ink);
+  background: var(--gold);
+  box-shadow: 0 0 14px rgb(245 184 61 / 70%);
+  animation: turn-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes turn-glow {
+  0%, 100% { box-shadow: 0 0 6px rgb(245 184 61 / 50%); }
+  50% { box-shadow: 0 0 18px rgb(245 184 61 / 95%); }
+}
+
+.ring-track {
+  stroke: rgb(0 0 0 / 35%);
+}
+
+.ring-progress {
+  stroke: var(--gold);
+}
+
+.ring-text {
+  color: var(--stock);
+}
+
+.ring-low .ring-text {
+  color: #ff7b6e;
+}
+
+.ring-low .ring-progress {
+  stroke: #ff5a4a;
+}
+
+/* Two classes: .card's own background comes later in the sheet. */
+.card.card-blank {
+  background: rgb(0 0 0 / 12%);
+  border-color: rgb(255 255 255 / 30%);
+  box-shadow: none;
+}
+
+.card-blank-text {
+  color: rgb(255 255 255 / 55%);
+}
+
+.pile-depth {
+  color: var(--card-ink);
+  background: var(--gold);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 45%);
+}
+
+/* Short screens: the tall minimum is for a full table of seats on the arc.
+   With one or two opponents there's far less to fit, and the space is
+   better spent on your own cards. */
+@media (max-height: 700px) {
+  .board-1,
+  .board-2 {
+    min-height: 10.5rem;
+  }
+
+  .board-3,
+  .board-4 {
+    min-height: 12.5rem;
+  }
+
+  .callout {
+    font-size: 1.1rem;
+  }
+
+  .callout-you {
+    font-size: 1.4rem;
+  }
+
+  .btn {
+    min-height: 2.9rem;
+  }
+
+  /* Face-up cards are for reading, not tapping most of the game, so on a
+     short screen they give a little height back to your hand. */
+  .mine .spread:not(.spread-hand):not(.spread-down) {
+    min-height: 3.65rem;
+  }
+
+  .mine .spread:not(.spread-hand):not(.spread-down) > .card {
+    width: 2.6rem;
+    height: 3.65rem;
+  }
+}
+
+/* ---- Cards ---------------------------------------------------------------- */
+
+.card {
+  color: var(--card-ink);
+  border-color: var(--card-ink);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 30%);
+}
+
+.card-black {
+  color: var(--card-ink);
+}
+
+.card-red {
+  color: #d22d20;
+}
+
+.card-small {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+/* The back: oxblood with a brass lattice, like a proper pub deck. */
+.card-back,
+.reveal-back {
+  color: var(--stock);
+  background-color: #7d1f22;
+  background-image:
+    repeating-linear-gradient(45deg, rgb(245 184 61 / 28%) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgb(245 184 61 / 28%) 0 2px, transparent 2px 7px);
+  border-color: var(--card-ink);
+  box-shadow: inset 0 0 0 3px #7d1f22, inset 0 0 0 4px rgb(245 184 61 / 55%), 0 3px 0 rgb(0 0 0 / 35%);
+}
+
+.card-dead {
+  opacity: 0.28;
+}
+
+/* Only grey out what you can't play when it's actually your go. While
+   you're waiting, your cards are for looking at — and in a dim pub a
+   greyed-out card is a hard card to read. */
+.table:not(.table-yourturn) .mine .card-dead {
+  opacity: 1;
+  filter: none;
+  cursor: default;
+}
+
+.card-picked {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgb(245 184 61 / 60%), 0 8px 14px rgb(0 0 0 / 45%);
+}
+
+/* On your go, everything you're allowed to play gets a brass edge, so the
+   question "what can I put down?" is answered before it's asked. */
+.table-yourturn .mine .card-live:not(:disabled):not(.card-picked) {
+  box-shadow: 0 0 0 2px rgb(245 184 61 / 75%), 0 4px 10px rgb(0 0 0 / 40%);
+}
+
+.zone-label {
+  opacity: 0.6;
+}
+
+.zone-empty {
+  color: var(--pulp-edge);
+}
+
+/* ---- Your go -------------------------------------------------------------- */
+
+.callout {
+  padding: 0.35rem 0 0.2rem;
+  font-size: 1.3rem;
+}
+
+/* The rim is drawn inside the board's height, so the squeezed board needs
+   its height back to fit the same things as before. */
+.board-squeezed {
+  height: calc(9.5rem + 12px);
+}
+
+.callout-wait {
+  opacity: 0.6;
+}
+
+/* The moment that matters most: impossible to miss from across the table. */
+.callout-you {
+  color: var(--gold);
+  font-size: 1.65rem;
+  line-height: 1;
+  text-shadow: 0 0 16px rgb(245 184 61 / 55%), 0 3px 0 #000;
+  animation: callout-pop 0.22s ease-out, your-go 1.6s ease-in-out 0.25s infinite;
+}
+
+@keyframes your-go {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.callout-you .callout-note {
+  font-family: var(--body);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--ink);
+  animation: none;
+}
+
+.table-yourturn .actions .btn-red:not(:disabled) {
+  animation: play-ready 1.6s ease-in-out infinite;
+}
+
+@keyframes play-ready {
+  0%, 100% { box-shadow: 0 4px 0 var(--red-deep), 0 0 0 rgb(228 71 58 / 0%); }
+  50% { box-shadow: 0 4px 0 var(--red-deep), 0 0 22px rgb(228 71 58 / 65%); }
+}
+
+/* ---- Burns get a flash of flame ------------------------------------------- */
+
+.card-burning {
+  animation: burn 0.5s ease-in forwards;
+}
+
+@keyframes burn {
+  0% {
+    box-shadow: 0 0 0 rgb(255 140 0 / 0%);
+  }
+
+  35% {
+    transform: scale(1.12) rotate(-4deg);
+    box-shadow: 0 0 30px 10px rgb(255 120 20 / 85%);
+    filter: brightness(1.3) saturate(1.4);
+  }
+
+  100% {
+    transform: translateY(-60%) scale(0.6) rotate(10deg);
+    box-shadow: 0 0 40px 14px rgb(255 80 0 / 0%);
+    filter: brightness(2) saturate(0);
+    opacity: 0;
+  }
+}
+
+.reveal-label,
+.action-toast {
+  color: var(--stock);
+  background: rgb(10 8 6 / 85%);
+  border: 1px solid rgb(245 184 61 / 45%);
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+}
+
+.reveal-flip-miss .reveal-front .card {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px var(--red), 0 0 20px rgb(228 71 58 / 70%);
+}
+
+/* ---- Result --------------------------------------------------------------- */
+
+.result-verdict {
+  color: var(--gold);
+  text-shadow: 0 0 18px rgb(245 184 61 / 40%), 0 4px 0 #000;
+}
+
+.result-lost .result-verdict {
+  color: #ff5a4a;
+  text-shadow: 0 0 18px rgb(255 90 74 / 45%), 0 4px 0 #000;
+}
+
+.result-order {
+  font-size: 1.05rem;
+  opacity: 0.9;
+}
+
+.result-order li:first-child {
+  font-weight: 800;
+  color: var(--gold);
+}
+
+/* A shower of cards for everyone who got out. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti > i {
+  position: absolute;
+  top: -2rem;
+  width: 0.7rem;
+  height: 1rem;
+  background: var(--stock);
+  border: 1px solid var(--card-ink);
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+
+.confetti > i:nth-child(3n) { background: var(--gold); }
+.confetti > i:nth-child(3n + 1) { background: #ff5a4a; }
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+
+/* ---- Sheets --------------------------------------------------------------- */
+
+.sheet-overlay {
+  background: rgb(0 0 0 / 65%);
+}
+
+.sheet {
+  background: #1d1712;
+  border-top: 2px solid var(--pulp-edge);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 30px rgb(0 0 0 / 50%);
+}
+
+.sheet-head,
+.chat-input-row {
+  border-color: var(--pulp-edge);
+}
+
+.chat-msg-you .chat-msg-name {
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark span,
+  .seat,
+  .player-turn .player-name,
+  .callout-you,
+  .table-yourturn .actions .btn-red:not(:disabled),
+  .confetti {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
 }

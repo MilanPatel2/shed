@@ -148,6 +148,19 @@ export class RoomCore {
     const left = turnEndsAt - this.deps.now();
     if (left > 0) return { out: [], nextAlarmMs: left };
 
+    // Out of time in the swap phase: lock in everyone who hasn't, as they
+    // are. Otherwise one phone left in a pocket holds the whole table at the
+    // swap screen forever, since nobody has a turn for the clock to chase.
+    if (game.phase === 'swap') {
+      let next = game;
+      for (const p of game.players) {
+        if (!p.ready) next = applyMove(next, p.id, { type: 'ready' });
+      }
+      this.room.game = next;
+      this.startTurnClock();
+      return { out: this.broadcast(), nextAlarmMs: this.alarmDelay() };
+    }
+
     const current = game.players[game.currentPlayer].id;
     const auto = pickAutoMove(game, current);
     if (!auto) return { out: [], nextAlarmMs: null };
@@ -160,7 +173,8 @@ export class RoomCore {
   /** Milliseconds left on the current turn, for the countdown on each phone. */
   msLeft(): number | null {
     if (this.room.phase !== 'playing' || this.room.turnEndsAt === null) return null;
-    if (this.room.game?.phase !== 'playing') return null;
+    const gamePhase = this.room.game?.phase;
+    if (gamePhase !== 'playing' && gamePhase !== 'swap') return null;
     return Math.max(0, this.room.turnEndsAt - this.deps.now());
   }
 
@@ -172,13 +186,14 @@ export class RoomCore {
   }
 
   /**
-   * The clock runs during play only. The swap phase has no turn order, and a
-   * finished game has nobody to chase.
+   * The clock runs during the swap phase (one shared clock for everyone to
+   * lock in) and during play (one per turn). A finished game has nobody to
+   * chase.
    */
   private startTurnClock(): void {
     const { game } = this.room;
     this.room.turnEndsAt =
-      this.room.phase === 'playing' && game && game.phase === 'playing'
+      this.room.phase === 'playing' && game && (game.phase === 'playing' || game.phase === 'swap')
         ? this.deps.now() + TURN_LIMIT_MS
         : null;
   }
@@ -278,8 +293,11 @@ export class RoomCore {
     }
     // The seat is derived from the socket, never from the message. A client
     // cannot move for anyone but itself.
+    const wasSwap = this.room.game.phase === 'swap';
     this.room.game = applyMove(this.room.game, seat.id, move);
-    this.startTurnClock();
+    // The swap clock is shared: one person swapping doesn't buy everyone
+    // else more time. Every other move starts a fresh turn.
+    if (!(wasSwap && this.room.game.phase === 'swap')) this.startTurnClock();
     return this.broadcast();
   }
 

@@ -233,13 +233,17 @@ function Room({ code, name, leave }: { code: string; name: string; leave: () => 
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
-  const seenChatCount = useRef(0);
-  const unreadChat = showChat ? 0 : room.chatMessages.length - seenChatCount.current;
+  // Tracked by the id of the last message seen, not a count: the list is
+  // capped, so a count stops moving once it's full, and messages that
+  // arrive while the panel is open have been read.
+  const lastSeenChat = useRef<string | null>(null);
+  if (showChat && room.chatMessages.length > 0) {
+    lastSeenChat.current = room.chatMessages[room.chatMessages.length - 1].id;
+  }
+  const seenIndex = room.chatMessages.findIndex((m) => m.id === lastSeenChat.current);
+  const unreadChat = showChat ? 0 : room.chatMessages.length - (seenIndex + 1);
 
-  const openChat = () => {
-    setShowChat(true);
-    seenChatCount.current = room.chatMessages.length;
-  };
+  const openChat = () => setShowChat(true);
 
   const wire =
     room.status === 'live'

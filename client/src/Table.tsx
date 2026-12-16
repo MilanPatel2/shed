@@ -206,52 +206,77 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
     if (view.pileTop) lastTop.current = view.pileTop;
   }, [view.pileTop]);
 
-  // A blind card is only known once the server reveals it — flip it in place
-  // over the pile before it either lands there or slips into a hand, instead
-  // of it just silently appearing.
+  // The same view is re-sent whenever anyone at the table connects or drops,
+  // so react to a move's events once, keyed on the move counter — not every
+  // time a fresh copy of the same events arrives. Starts at the current
+  // move so rejoining mid-game doesn't replay whatever happened last.
+  const handledTurn = useRef(view.turn);
+  const revealTimer = useRef<number | null>(null);
+  const burnTimer = useRef<number | null>(null);
+  const toastTimer = useRef<number | null>(null);
+
   useEffect(() => {
-    const flip = view.events.find(
+    if (view.turn === handledTurn.current) return;
+    handledTurn.current = view.turn;
+    const events = view.events;
+
+    // A blind card is only known once the server reveals it — flip it in
+    // place over the pile before it either lands there or slips into a
+    // hand, instead of it just silently appearing.
+    const flip = events.find(
       (e): e is Extract<GameEvent, { type: 'blindFlip' }> => e.type === 'blindFlip',
     );
-    if (!flip) return;
-    const who = flip.player === view.you.id ? 'You' : nameOf(seats, flip.player);
-    if (flip.player === view.you.id) setAnticipating(null);
-    setReveal({ card: flip.card, who, success: flip.success });
-    const timer = setTimeout(() => setReveal(null), 1000);
-    return () => clearTimeout(timer);
-  }, [view.events, view.you.id, seats]);
+    if (flip) {
+      const who = flip.player === view.you.id ? 'You' : nameOf(seats, flip.player);
+      if (flip.player === view.you.id) setAnticipating(null);
+      setReveal({ card: flip.card, who, success: flip.success });
+      if (revealTimer.current !== null) clearTimeout(revealTimer.current);
+      revealTimer.current = window.setTimeout(() => setReveal(null), 1000);
+    }
 
-  // A burn is the one moment worth animating: the pile leaves the mat.
-  useEffect(() => {
-    if (!view.events.some((e) => e.type === 'burned')) return;
-    const card = lastTop.current;
-    if (!card) return;
-    setBurning(card);
-    const timer = setTimeout(() => setBurning(null), 520);
-    return () => clearTimeout(timer);
-  }, [view.events]);
+    // A burn is the one moment worth animating: the pile leaves the mat.
+    if (events.some((e) => e.type === 'burned') && lastTop.current) {
+      setBurning(lastTop.current);
+      if (burnTimer.current !== null) clearTimeout(burnTimer.current);
+      burnTimer.current = window.setTimeout(() => setBurning(null), 520);
+    }
 
-  // Both a burn and a pickup end with the pile quietly empty — from a
-  // glance those look identical. Say which one actually happened. Skipped
-  // when there's also a blind flip this turn, since its own label already
-  // covers "played it" vs "missed — picked up the pile".
-  useEffect(() => {
-    if (view.events.some((e) => e.type === 'blindFlip')) return;
-    const event = view.events.find(
-      (e): e is Extract<GameEvent, { type: 'burned' | 'pickedUp' }> =>
-        e.type === 'burned' || e.type === 'pickedUp',
-    );
-    if (!event) return;
-    const who = event.player === view.you.id ? 'You' : nameOf(seats, event.player);
-    const message =
-      event.type === 'burned' ? `${who} burned the pile` : `${who} picked up ${event.count}`;
-    setActionToast(message);
-    const timer = setTimeout(() => setActionToast(null), 1400);
-    return () => clearTimeout(timer);
-  }, [view.events, view.you.id, seats]);
+    // Both a burn and a pickup end with the pile quietly empty — from a
+    // glance those look identical. Say which one actually happened. Skipped
+    // when there's also a blind flip this turn, since its own label already
+    // covers "played it" vs "missed — picked up the pile".
+    const event = flip
+      ? undefined
+      : events.find(
+          (e): e is Extract<GameEvent, { type: 'burned' | 'pickedUp' }> =>
+            e.type === 'burned' || e.type === 'pickedUp',
+        );
+    if (event) {
+      const who = event.player === view.you.id ? 'You' : nameOf(seats, event.player);
+      setActionToast(
+        event.type === 'burned' ? `${who} burned the pile` : `${who} picked up ${event.count}`,
+      );
+      if (toastTimer.current !== null) clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setActionToast(null), 1400);
+    }
+    // The hide timers are deliberately not cleared when the next move
+    // arrives — doing that left the reveal, burn or toast stuck on screen
+    // for good whenever someone moved within a second of the last move.
+  }, [view.turn, view.events, view.you.id, seats]);
+
+  useEffect(
+    () => () => {
+      for (const t of [revealTimer, burnTimer, toastTimer]) {
+        if (t.current !== null) clearTimeout(t.current);
+      }
+    },
+    [],
+  );
 
   const tapCard = (id: string) => {
     if (view.phase === 'swap') {
+      // Already locked in — the server would only refuse the swap.
+      if (!canReady) return;
       setSwapFrom((current) => (current === id ? null : id));
       return;
     }
@@ -354,7 +379,7 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
           </div>
         </div>
 
-        {typeof secondsLeft === 'number' && view.phase === 'playing' && (
+        {typeof secondsLeft === 'number' && view.phase !== 'finished' && (
           <TurnRing seconds={secondsLeft} />
         )}
 
@@ -451,7 +476,7 @@ export function Table({ view, seats, host, secondsLeft, send }: TableProps) {
             <Card
               key={card.id}
               card={card}
-              playable={view.phase === 'swap' ? true : playableIds.has(card.id)}
+              playable={view.phase === 'swap' ? canReady : playableIds.has(card.id)}
               picked={picked.includes(card.id) || swapFrom === card.id}
               exiting={exiting.has(card.id)}
               onClick={() => tapCard(card.id)}

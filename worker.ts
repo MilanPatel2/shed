@@ -64,7 +64,7 @@ export default {
 
 /**
  * Ask candidate rooms whether they're empty. Four characters from a
- * 25-letter alphabet is ~390k codes, so collisions are rare, but a pub
+ * 23-character alphabet is ~280k codes, so collisions are rare, but a pub
  * shouldn't get someone else's game because we couldn't be bothered to check.
  */
 async function allocateCode(env: Env, attempts = 6): Promise<string | null> {

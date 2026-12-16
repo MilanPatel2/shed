@@ -156,6 +156,7 @@ export function useRoom(code: string | null, name: string) {
               error: null,
             };
           case 'lobby':
+            deadline.current = null;
             return {
               ...s,
               status: 'live',
@@ -265,7 +266,13 @@ export function useRoom(code: string | null, name: string) {
 
   const dismissError = useCallback(() => setSnap((s) => ({ ...s, error: null })), []);
 
-  return { ...snap, send, dismissError };
+  // The host can change hands mid-session (the host walks off and the seat
+  // passes on), and only the welcome message carries it directly. Read it
+  // off the live seat list so the new host actually gets the host buttons.
+  const mySeat = snap.seats.find((s) => s.id === snap.seatId);
+  const host = mySeat ? mySeat.host : snap.host;
+
+  return { ...snap, host, send, dismissError };
 }
 
 /** Forget a room's seat token — used when you deliberately leave. */

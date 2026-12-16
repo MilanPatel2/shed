@@ -416,6 +416,38 @@ test('the clock stops once the game is over', () => {
   eq(r.core.alarmDelay(), null, 'no alarm');
 });
 
+test('a swap phase nobody finishes is locked in when the clock runs out', () => {
+  const r = makeRoom();
+  r.core.handle('cA', { t: 'join', name: 'Milan' });
+  r.core.handle('cB', { t: 'join', name: 'Sam' });
+  r.core.handle('cA', { t: 'start' });
+  eq(r.core.room.game!.phase, 'swap', 'starts in the swap phase');
+  assert(r.core.msLeft() !== null, 'the swap phase has a clock');
+
+  // One player locks in, the other walks off without doing so.
+  r.core.handle('cA', { t: 'move', move: { type: 'ready' } });
+  r.core.disconnect('cB');
+  eq(r.core.room.game!.phase, 'swap', 'still waiting on Sam');
+
+  r.advance(TURN_LIMIT_MS + 1);
+  assert(r.core.tick().out.length > 0, 'the table moved on');
+  eq(r.core.room.game!.phase, 'playing', 'play has begun');
+  assert(r.core.msLeft() !== null, 'and the first turn is on the clock');
+});
+
+test('one player swapping does not reset the swap clock for everyone', () => {
+  const r = makeRoom();
+  r.core.handle('cA', { t: 'join', name: 'Milan' });
+  r.core.handle('cB', { t: 'join', name: 'Sam' });
+  r.core.handle('cA', { t: 'start' });
+  r.advance(TURN_LIMIT_MS - 5000);
+  const before = r.core.msLeft()!;
+  const seatA = r.core.room.seats[0].id;
+  const swap = legalMoves(r.core.room.game!, seatA).find((m) => m.type === 'swap')!;
+  r.core.handle('cA', { t: 'move', move: swap });
+  eq(r.core.msLeft(), before, 'same clock');
+});
+
 test('autoplay hangs on to the good cards', () => {
   const r = started();
   const game = r.core.room.game!;

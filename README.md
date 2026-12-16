@@ -21,7 +21,7 @@ which is why the whole test suite runs in plain Node in about a second.
 
 ```bash
 npm install                  # server
-npm test                     # 73 tests, no framework
+npm test                     # 91 tests, no framework
 npm run typecheck
 
 cd client && npm install

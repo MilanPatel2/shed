@@ -664,6 +664,11 @@ export interface PlayerView {
   legalMoves: Move[];
   finishedOrder: string[];
   loser: string | null;
+  /**
+   * Bumps once per move. The same view is re-sent whenever anyone connects
+   * or drops, so clients use this to tell a new move's events from a repeat.
+   */
+  turn: number;
   events: GameEvent[];
 }
 
@@ -707,6 +712,7 @@ export function viewFor(state: GameState, playerId: string): PlayerView {
     legalMoves: legalMoves(state, playerId),
     finishedOrder: state.finishedOrder,
     loser: state.loser,
+    turn: state.turn,
     events: state.events,
   };
 }
